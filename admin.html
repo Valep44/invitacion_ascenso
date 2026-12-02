@@ -25,29 +25,26 @@
 <div class="stats">
 <div class="stat"><b id="sYes">0</b><small>Confirmaron</small></div>
 <div class="stat"><b id="sNo">0</b><small>No podrán</small></div>
-<div class="stat"><b id="sAd">0</b><small>Adultos</small></div>
-<div class="stat"><b id="sKid">0</b><small>Niños</small></div>
 </div>
 <ul class="list" id="list"></ul>
 <div class="sub" id="empty">Aún nadie ha respondido.</div>
 <button class="link" id="out" type="button">Salir</button>
 </section>
 </main>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
   var timer=null,curPin='';
   function render(rows){
     var yes=rows.filter(function(r){return r.attending}),no=rows.filter(function(r){return !r.attending});
-    var ad=yes.reduce(function(a,r){return a+(+r.adults||0)},0),kd=yes.reduce(function(a,r){return a+(+r.kids||0)},0);
-    $('sYes').textContent=yes.length;$('sNo').textContent=no.length;$('sAd').textContent=ad;$('sKid').textContent=kd;
+    $('sYes').textContent=yes.length;$('sNo').textContent=no.length;
     var ul=$('list');ul.textContent='';
     rows.forEach(function(r){
       var li=document.createElement('li'),n=document.createElement('span'),c=document.createElement('div');
       n.className='n';n.textContent=r.name||'Sin nombre';
       c.className='c'+(r.attending?'':' no');
-      c.textContent=r.attending?((+r.adults||0)+' ad.'+(+r.kids>0?' · '+(+r.kids)+' niñ.':'')):'No podrá';
+      c.textContent=r.attending?'Confirmó':'No podrá';
       var right=document.createElement('div');right.className='rt';
       var del=document.createElement('button');del.type='button';del.className='del';del.textContent='Eliminar';
       del.setAttribute('aria-label','Eliminar la confirmación de '+(r.name||'este invitado'));

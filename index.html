@@ -45,12 +45,6 @@
 <button type="button" id="bNo" aria-pressed="false">No podré ir</button>
 </div>
 <div class="field"><label for="fName">Tu nombre</label><input type="text" id="fName" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></div>
-<div class="field" id="gBox">
-<label id="aLab">Adultos (contándote)</label>
-<div class="step"><button type="button" id="aMinus" aria-label="Menos adultos">−</button><span id="aNum" aria-labelledby="aLab">1</span><button type="button" id="aPlus" aria-label="Más adultos">+</button></div>
-<label id="kLab" style="margin-top:22px">Niños</label>
-<div class="step"><button type="button" id="kMinus" aria-label="Menos niños">−</button><span id="kNum" aria-labelledby="kLab">0</span><button type="button" id="kPlus" aria-label="Más niños">+</button></div>
-</div>
 <button class="send" id="send" type="button">Enviar respuesta</button>
 <div class="msg" id="msg" role="status"></div>
 </div>
@@ -61,26 +55,23 @@
 </div>
 </section>
 </main>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var attending=true,adults=1,kids=0,saving=false,KEY='rsvp_ascenso_v1';
+  var attending=true,saving=false,KEY='rsvp_ascenso_v1';
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
   function save(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
   function uid(){var s=load();if(s&&s.id)return s.id;return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-  function show(){$('aNum').textContent=adults;$('kNum').textContent=kids}
-  function setAtt(v){attending=v;$('bYes').setAttribute('aria-pressed',String(v));$('bNo').setAttribute('aria-pressed',String(!v));$('gBox').classList.toggle('hid',!v)}
+  function setAtt(v){attending=v;$('bYes').setAttribute('aria-pressed',String(v));$('bNo').setAttribute('aria-pressed',String(!v))}
   function say(t,err){var m=$('msg');m.textContent=t||'';m.className='msg'+(err?' err':'')}
   function done(r){
     var nm=(r.name||'').split(' ')[0];
     $('doneT').textContent=r.attending?('¡Gracias'+(nm?', '+nm:'')+'!'):('Gracias por avisar'+(nm?', '+nm:''));
-    $('doneP').textContent=r.attending?('Quedaste confirmado: '+r.adults+(r.adults===1?' adulto':' adultos')+(r.kids>0?' y '+r.kids+(r.kids===1?' niño':' niños'):'')+'. Te espero el martes 29 de diciembre a las 7:00 pm en Tango Steak House.'):'Lamento que no puedas venir. Gracias por responder.';
+    $('doneP').textContent=r.attending?'Quedaste confirmado. Te espero el martes 29 de diciembre a las 7:00 pm en Tango Steak House.':'Lamento que no puedas venir. Gracias por responder.';
     $('formBox').classList.add('hid');$('doneBox').classList.remove('hid')
   }
   $('bYes').onclick=function(){setAtt(true)};$('bNo').onclick=function(){setAtt(false)};
-  $('aMinus').onclick=function(){adults=Math.max(1,adults-1);show()};$('aPlus').onclick=function(){adults=Math.min(8,adults+1);show()};
-  $('kMinus').onclick=function(){kids=Math.max(0,kids-1);show()};$('kPlus').onclick=function(){kids=Math.min(8,kids+1);show()};
   $('edit').onclick=function(){$('doneBox').classList.add('hid');$('formBox').classList.remove('hid')};
   $('send').onclick=async function(){
     if(saving)return;
@@ -89,7 +80,7 @@
     var url=(window.CONFIG||{}).API_URL||'';
     if(url.indexOf('http')!==0){say('La confirmación aún no está activa. Avísale directamente a Valentina.',true);return}
     saving=true;$('send').disabled=true;say('Enviando…');
-    var rec={id:uid(),name:name,attending:attending,adults:attending?adults:0,kids:attending?kids:0};
+    var rec={id:uid(),name:name,attending:attending,adults:attending?1:0,kids:0};
     try{
       var res=await fetch(url,{method:'POST',body:JSON.stringify(rec)});
       var j=await res.json();
@@ -99,7 +90,7 @@
     saving=false;$('send').disabled=false
   };
   var prev=load();
-  if(prev&&prev.name){$('fName').value=prev.name;setAtt(!!prev.attending);adults=prev.adults||1;kids=prev.kids||0;show();done(prev)}
+  if(prev&&prev.name){$('fName').value=prev.name;setAtt(!!prev.attending);done(prev)}
 })();
 </script>
 </body>
