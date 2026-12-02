@@ -26,7 +26,7 @@ function doPost(e) {
       return json_({ ok: true });
     }
     var id = String(d.id || '').slice(0, 40);
-    var nombre = String(d.name || '').trim().slice(0, 80);
+    var nombre = String(d.name || '').trim().slice(0, 400);
     if (!id || !nombre) return json_({ ok: false, error: 'datos' });
     var asiste = d.attending === true;
     var adultos = asiste ? Math.max(1, Math.min(8, parseInt(d.adults, 10) || 1)) : 0;

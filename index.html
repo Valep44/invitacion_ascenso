@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="glow g1"></div><div class="glow g2"></div>
@@ -44,7 +44,7 @@
 <button type="button" id="bYes" aria-pressed="true">Sí, ahí estaré</button>
 <button type="button" id="bNo" aria-pressed="false">No podré ir</button>
 </div>
-<div class="field"><label for="fName">Tu nombre</label><input type="text" id="fName" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></div>
+<div class="field"><label for="fName">Nombre de quienes asisten</label><textarea id="fName" rows="3" maxlength="400" placeholder="Escribe tu nombre y el de quienes te acompañan"></textarea></div>
 <button class="send" id="send" type="button">Enviar respuesta</button>
 <div class="msg" id="msg" role="status"></div>
 </div>
@@ -55,7 +55,7 @@
 </div>
 </section>
 </main>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
