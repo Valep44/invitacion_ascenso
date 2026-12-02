@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación · Mi ascenso</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<main class="wrap">
+<div class="ghost serif" aria-hidden="true">29</div>
+<p class="eyebrow r" style="animation-delay:.1s"><i></i>Estás invitado</p>
+<p class="intro serif r" style="animation-delay:.3s">Te invito a festejar conmigo este logro tan importante</p>
+<h1 class="big serif">mi ascenso</h1>
+<div class="who r" style="animation-delay:.6s">
+<div class="rank">Alférez de Navío</div>
+<div class="name serif">María Valentina Pereda Arriola</div>
+</div>
+<div class="card r" style="animation-delay:.8s">
+<div class="cell"><div class="lab">Fecha</div><div class="val serif">Martes 29</div><div class="sub">de diciembre</div></div>
+<div class="cell"><div class="lab">Hora</div><div class="val serif">7:00 pm</div><div class="sub">puntual</div></div>
+<div class="cell full"><div class="lab">Lugar</div><div class="val serif">Tango Steak House</div><div class="sub">Zona 9, Guatemala</div></div>
+</div>
+
+<section class="r" style="animation-delay:1s">
+<h2 class="serif">¿Me acompañas?</h2>
+<p class="lead">Confirma aquí y yo recibo tu respuesta de inmediato.</p>
+<div id="formBox">
+<div class="seg" role="group" aria-label="Tu respuesta">
+<button type="button" id="bYes" aria-pressed="true">Sí, ahí estaré</button>
+<button type="button" id="bNo" aria-pressed="false">No podré ir</button>
+</div>
+<div class="field"><label for="fName">Tu nombre</label><input type="text" id="fName" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></div>
+<div class="field" id="gBox">
+<label id="aLab">Adultos (contándote)</label>
+<div class="step"><button type="button" id="aMinus" aria-label="Menos adultos">−</button><span id="aNum" aria-labelledby="aLab">1</span><button type="button" id="aPlus" aria-label="Más adultos">+</button></div>
+<label id="kLab" style="margin-top:22px">Niños</label>
+<div class="step"><button type="button" id="kMinus" aria-label="Menos niños">−</button><span id="kNum" aria-labelledby="kLab">0</span><button type="button" id="kPlus" aria-label="Más niños">+</button></div>
+</div>
+<button class="send" id="send" type="button">Enviar respuesta</button>
+<div class="msg" id="msg" role="status"></div>
+</div>
+<div id="doneBox" class="done hid" aria-live="polite">
+<p class="t serif" id="doneT"></p>
+<p id="doneP"></p>
+<button class="link" id="edit" type="button">Cambiar mi respuesta</button>
+</div>
+</section>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var attending=true,adults=1,kids=0,saving=false,KEY='rsvp_ascenso_v1';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+  function save(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+  function uid(){var s=load();if(s&&s.id)return s.id;return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  function show(){$('aNum').textContent=adults;$('kNum').textContent=kids}
+  function setAtt(v){attending=v;$('bYes').setAttribute('aria-pressed',String(v));$('bNo').setAttribute('aria-pressed',String(!v));$('gBox').classList.toggle('hid',!v)}
+  function say(t,err){var m=$('msg');m.textContent=t||'';m.className='msg'+(err?' err':'')}
+  function done(r){
+    var nm=(r.name||'').split(' ')[0];
+    $('doneT').textContent=r.attending?('¡Gracias'+(nm?', '+nm:'')+'!'):('Gracias por avisar'+(nm?', '+nm:''));
+    $('doneP').textContent=r.attending?('Quedaste confirmado: '+r.adults+(r.adults===1?' adulto':' adultos')+(r.kids>0?' y '+r.kids+(r.kids===1?' niño':' niños'):'')+'. Te espero el martes 29 de diciembre a las 7:00 pm en Tango Steak House.'):'Lamento que no puedas venir. Gracias por responder.';
+    $('formBox').classList.add('hid');$('doneBox').classList.remove('hid')
+  }
+  $('bYes').onclick=function(){setAtt(true)};$('bNo').onclick=function(){setAtt(false)};
+  $('aMinus').onclick=function(){adults=Math.max(1,adults-1);show()};$('aPlus').onclick=function(){adults=Math.min(8,adults+1);show()};
+  $('kMinus').onclick=function(){kids=Math.max(0,kids-1);show()};$('kPlus').onclick=function(){kids=Math.min(8,kids+1);show()};
+  $('edit').onclick=function(){$('doneBox').classList.add('hid');$('formBox').classList.remove('hid')};
+  $('send').onclick=async function(){
+    if(saving)return;
+    var name=$('fName').value.trim();
+    if(!name){say('Escribe tu nombre para confirmar.',true);$('fName').focus();return}
+    var url=(window.CONFIG||{}).API_URL||'';
+    if(url.indexOf('http')!==0){say('La confirmación aún no está activa. Avísale directamente a Valentina.',true);return}
+    saving=true;$('send').disabled=true;say('Enviando…');
+    var rec={id:uid(),name:name,attending:attending,adults:attending?adults:0,kids:attending?kids:0};
+    try{
+      var res=await fetch(url,{method:'POST',body:JSON.stringify(rec)});
+      var j=await res.json();
+      if(!j.ok)throw new Error(j.error||'error');
+      save(rec);say('');done(rec)
+    }catch(e){say('No se pudo enviar. Revisa tu internet e intenta de nuevo.',true)}
+    saving=false;$('send').disabled=false
+  };
+  var prev=load();
+  if(prev&&prev.name){$('fName').value=prev.name;setAtt(!!prev.attending);adults=prev.adults||1;kids=prev.kids||0;show();done(prev)}
+})();
+</script>
+</body>
+</html>

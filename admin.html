@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · Confirmaciones</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<main class="wrap" style="padding-top:40px">
+<section id="login" class="panel">
+<h1 class="serif">Panel de control</h1>
+<p class="lead">Escribe tu clave para ver las confirmaciones.</p>
+<div class="field"><label for="pin">Clave</label><input type="password" id="pin" autocomplete="current-password"></div>
+<button class="send" id="enter" type="button">Entrar</button>
+<div class="msg" id="lmsg" role="status"></div>
+</section>
+<section id="panel" class="panel hid" aria-live="polite">
+<h1 class="serif">Tus confirmaciones</h1>
+<div class="sub" id="upd" style="margin:0">Cargando…</div>
+<div class="stats">
+<div class="stat"><b id="sYes">0</b><small>Confirmaron</small></div>
+<div class="stat"><b id="sNo">0</b><small>No podrán</small></div>
+<div class="stat"><b id="sAd">0</b><small>Adultos</small></div>
+<div class="stat"><b id="sKid">0</b><small>Niños</small></div>
+</div>
+<ul class="list" id="list"></ul>
+<div class="sub" id="empty">Aún nadie ha respondido.</div>
+<button class="link" id="out" type="button">Salir</button>
+</section>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var timer=null;
+  function render(rows){
+    var yes=rows.filter(function(r){return r.attending}),no=rows.filter(function(r){return !r.attending});
+    var ad=yes.reduce(function(a,r){return a+(+r.adults||0)},0),kd=yes.reduce(function(a,r){return a+(+r.kids||0)},0);
+    $('sYes').textContent=yes.length;$('sNo').textContent=no.length;$('sAd').textContent=ad;$('sKid').textContent=kd;
+    var ul=$('list');ul.textContent='';
+    rows.forEach(function(r){
+      var li=document.createElement('li'),n=document.createElement('span'),c=document.createElement('div');
+      n.className='n';n.textContent=r.name||'Sin nombre';
+      c.className='c'+(r.attending?'':' no');
+      c.textContent=r.attending?((+r.adults||0)+' ad.'+(+r.kids>0?' · '+(+r.kids)+' niñ.':'')):'No podrá';
+      li.appendChild(n);li.appendChild(c);ul.appendChild(li)
+    });
+    $('empty').classList.toggle('hid',rows.length>0);
+    $('upd').textContent='Actualizado '+new Date().toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit'})
+  }
+  async function fetchRows(pin){
+    var url=(window.CONFIG||{}).API_URL||'';
+    if(url.indexOf('http')!==0)throw new Error('config');
+    var res=await fetch(url+'?key='+encodeURIComponent(pin));
+    var j=await res.json();
+    if(!j.ok)throw new Error('clave');
+    return j.rows
+  }
+  async function enter(pin,auto){
+    try{
+      render(await fetchRows(pin));
+      try{sessionStorage.setItem('pin',pin)}catch(e){}
+      $('login').classList.add('hid');$('panel').classList.remove('hid');
+      clearInterval(timer);timer=setInterval(async function(){try{render(await fetchRows(pin))}catch(e){}},30000)
+    }catch(e){
+      if(!auto)$('lmsg').textContent=e.message==='config'?'Falta pegar la URL de Google en config.js.':'Clave incorrecta o sin conexión.';
+      $('lmsg').className='msg err'
+    }
+  }
+  $('enter').onclick=function(){enter($('pin').value,false)};
+  $('pin').onkeydown=function(e){if(e.key==='Enter')enter($('pin').value,false)};
+  $('out').onclick=function(){try{sessionStorage.removeItem('pin')}catch(e){}location.reload()};
+  var p=null;try{p=sessionStorage.getItem('pin')}catch(e){}
+  if(p)enter(p,true)
+})();
+</script>
+</body>
+</html>
