@@ -15,6 +15,16 @@ function doPost(e) {
   try {
     lock.waitLock(10000);
     var d = JSON.parse(e.postData.contents);
+    if (d.action === 'delete') {
+      if (d.key !== CLAVE) return json_({ ok: false, error: 'clave' });
+      var h = hoja_();
+      var total = h.getLastRow() - 1;
+      var col = total > 0 ? h.getRange(2, 1, total, 1).getValues() : [];
+      for (var k = 0; k < col.length; k++) {
+        if (col[k][0] === String(d.id)) { h.deleteRow(k + 2); break; }
+      }
+      return json_({ ok: true });
+    }
     var id = String(d.id || '').slice(0, 40);
     var nombre = String(d.name || '').trim().slice(0, 80);
     if (!id || !nombre) return json_({ ok: false, error: 'datos' });
@@ -40,7 +50,7 @@ function doGet(e) {
   var n = sh.getLastRow() - 1;
   var datos = n > 0 ? sh.getRange(2, 1, n, 6).getValues() : [];
   var rows = datos.map(function (r) {
-    return { name: r[2], attending: r[3] === 'SI', adults: r[4], kids: r[5] };
+    return { id: r[0], name: r[2], attending: r[3] === 'SI', adults: r[4], kids: r[5] };
   }).reverse();
   return json_({ ok: true, rows: rows });
 }

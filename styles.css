@@ -59,3 +59,7 @@ input:focus,button:focus-visible{outline:2px solid var(--gold2);outline-offset:2
 .list .c.no{color:var(--mute)}
 .hid{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.del{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:400 14px 'Jost',sans-serif;cursor:pointer;min-height:36px}
+.del.sure{background:#7a2e2e;border-color:#7a2e2e;color:#fff}

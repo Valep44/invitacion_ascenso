@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="glow g1"></div><div class="glow g2"></div>
@@ -33,11 +33,11 @@
 <button class="link" id="out" type="button">Salir</button>
 </section>
 </main>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var timer=null;
+  var timer=null,curPin='';
   function render(rows){
     var yes=rows.filter(function(r){return r.attending}),no=rows.filter(function(r){return !r.attending});
     var ad=yes.reduce(function(a,r){return a+(+r.adults||0)},0),kd=yes.reduce(function(a,r){return a+(+r.kids||0)},0);
@@ -48,10 +48,26 @@
       n.className='n';n.textContent=r.name||'Sin nombre';
       c.className='c'+(r.attending?'':' no');
       c.textContent=r.attending?((+r.adults||0)+' ad.'+(+r.kids>0?' · '+(+r.kids)+' niñ.':'')):'No podrá';
-      li.appendChild(n);li.appendChild(c);ul.appendChild(li)
+      var right=document.createElement('div');right.className='rt';
+      var del=document.createElement('button');del.type='button';del.className='del';del.textContent='Eliminar';
+      del.setAttribute('aria-label','Eliminar la confirmación de '+(r.name||'este invitado'));
+      del.onclick=function(){
+        if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='¿Seguro?';del.classList.add('sure');setTimeout(function(){del.dataset.sure='';del.textContent='Eliminar';del.classList.remove('sure')},4000);return}
+        del.disabled=true;del.textContent='…';remove(r.id)
+      };
+      right.appendChild(c);right.appendChild(del);
+      li.appendChild(n);li.appendChild(right);ul.appendChild(li)
     });
     $('empty').classList.toggle('hid',rows.length>0);
     $('upd').textContent='Actualizado '+new Date().toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit'})
+  }
+  async function remove(id){
+    try{
+      var res=await fetch((window.CONFIG||{}).API_URL,{method:'POST',body:JSON.stringify({action:'delete',key:curPin,id:id})});
+      var j=await res.json();
+      if(!j.ok)throw new Error('x');
+      render(await fetchRows(curPin))
+    }catch(e){$('upd').textContent='No se pudo eliminar. Revisa que actualizaste el script de Google.';render(await fetchRows(curPin).catch(function(){return []}))}
   }
   async function fetchRows(pin){
     var url=(window.CONFIG||{}).API_URL||'';
@@ -63,7 +79,7 @@
   }
   async function enter(pin,auto){
     try{
-      render(await fetchRows(pin));
+      render(await fetchRows(pin));curPin=pin;
       try{sessionStorage.setItem('pin',pin)}catch(e){}
       $('login').classList.add('hid');$('panel').classList.remove('hid');
       clearInterval(timer);timer=setInterval(async function(){try{render(await fetchRows(pin))}catch(e){}},30000)
